@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TriWest Clinical Data Dashboard - SonderMind</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* SonderMind Brand Colors */
+        :root {
+            --lake-primary: #007B8F;
+            --lake-100: #CCE8ED;
+            --lake-400: #4DA8B8;
+            --lilac-200: #D6C6E1;
+            --lilac: #9B7EAC;
+            --lilac-800: #5D4566;
+            --solace-100: #FFF4E6;
+            --solace-200: #FFE8CC;
+            --solace: #FFB366;
+            --terracotta-200: #F4BFA8;
+            --terracotta: #E88D68;
+            --terracotta-800: #B45A3A;
+            --cream: #FFF9F5;
+            --sky: #E8F4F8;
+            --gray-100: #F5F5F5;
+            --gray-200: #E0E0E0;
+            --gray-300: #BDBDBD;
+            --gray-400: #757575;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--sky) 100%);
+            color: var(--gray-400);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--lake-primary) 0%, var(--lake-400) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            height: 60px;
+            margin-bottom: 20px;
+            filter: brightness(0) invert(1);
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--lake-primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .card-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--lake-primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--gray-100);
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: var(--gray-400);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--lake-primary);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .kpi-box {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--solace-100) 0%, var(--solace-200) 100%);
+            border-radius: 10px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--terracotta-800);
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: var(--gray-400);
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: var(--gray-100);
+            font-size: 14px;
+            color: var(--gray-400);
+        }
+
+        .update-note {
+            background: var(--sky);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--lake-primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--lake-100);
+            color: var(--lake-primary);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: var(--gray-100);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="SM_Logo_White.png", alt="SonderMind" class="logo">
+            <h1>TriWest Clinical Data Dashboard</h1>
+            <p class="subtitle">SonderMind Beneficiary Care Metrics</p>
+        </header>
+
+        <div style="padding: 40px;">
+            <div class="update-note">
+                <strong>📅 Report Period:</strong> July 2025 - January 2026 |
+                <strong>Last Updated:</strong> <span id="lastUpdate">March 2026</span>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Speed to Care -->
+                <div class="metric-card full-width">
+                    <div class="card-header">⚡ Speed to Care Metrics</div>
+                    <div class="kpi-grid">
+                        <div class="kpi-box">
+                            <div class="kpi-value">70.5%</div>
+                            <div class="kpi-label">Avg TA Score</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-value">11.8</div>
+                            <div class="kpi-label">Days to Therapy</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-value">13.3</div>
+                            <div class="kpi-label">Days to Psychiatry</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="speedToCareChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Client Engagement -->
+                <div class="metric-card">
+                    <div class="card-header">📊 Client Engagement</div>
+                    <div class="stat-row">
+                        <span class="stat-label">Days to 1st Session</span>
+                        <span class="stat-value">11.3</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Days 1st to 2nd</span>
+                        <span class="stat-value">16.7</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Days 2nd to 3rd</span>
+                        <span class="stat-value">15.9</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">% to 3rd Session (30 days)</span>
+                        <span class="stat-value">78.8%</span>
+                    </div>
+                </div>
+
+                <!-- Clinical Screenings -->
+                <div class="metric-card">
+                    <div class="card-header">🏥 Clinical Screenings</div>
+                    <div class="chart-container">
+                        <canvas id="screeningChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Client Satisfaction -->
+                <div class="metric-card">
+                    <div class="card-header">⭐ Client Satisfaction & NPS</div>
+                    <div class="chart-container">
+                        <canvas id="satisfactionChart"></canvas>
+                    </div>
+                    <div class="kpi-grid" style="margin-top: 20px;">
+                        <div class="kpi-box">
+                            <div class="kpi-value">8.1</div>
+                            <div class="kpi-label">1st Session Rating</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-value">256</div>
+                            <div class="kpi-label">Responses</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Statistics -->
+                <div class="metric-card">
+                    <div class="card-header">💼 Session Statistics</div>
+                    <div class="chart-container">
+                        <canvas id="sessionChart"></canvas>
+                    </div>
+                    <div class="stat-row" style="margin-top: 20px;">
+                        <span class="stat-label">Virtual Sessions</span>
+                        <span class="stat-value">93%</span>
+                    </div>
+                </div>
+
+                <!-- Member Growth -->
+                <div class="metric-card full-width">
+                    <div class="card-header">📈 Member Growth & Retention</div>
+                    <div class="chart-container" style="height: 350px;">
+                        <canvas id="memberChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Demographics -->
+                <div class="metric-card">
+                    <div class="card-header">👥 Age Distribution</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Age Range</th>
+                                <th>% of Clients</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>18 to 27</td><td>7%</td></tr>
+                            <tr><td>28 to 37</td><td>28%</td></tr>
+                            <tr><td>38 to 47</td><td>30%</td></tr>
+                            <tr><td>48 to 57</td><td>19%</td></tr>
+                            <tr><td>58 to 65</td><td>9%</td></tr>
+                            <tr><td>66 or Above</td><td>7%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Diagnoses -->
+                <div class="metric-card">
+                    <div class="card-header">🩺 Most Common Diagnoses</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ICD Code</th>
+                                <th>% of Claims</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>F43.10</td><td>12%</td></tr>
+                            <tr><td>F41.1</td><td>8%</td></tr>
+                            <tr><td>F43.23</td><td>6%</td></tr>
+                            <tr><td>F33.1</td><td>5%</td></tr>
+                            <tr><td>F43.20</td><td>4%</td></tr>
+                            <tr><td>F43.12</td><td>3%</td></tr>
+                            <tr><td>Others</td><td>62%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>SonderMind</strong> | TriWest Healthcare Alliance Partnership</p>
+            <p style="margin-top: 10px; font-size: 12px;">This dashboard is updated quarterly. Next update: June 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Chart.js default settings
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.color = '#757575';
+
+        // Speed to Care Chart
+        const speedCtx = document.getElementById('speedToCareChart').getContext('2d');
+        new Chart(speedCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jul 25', 'Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25'],
+                datasets: [
+                    {
+                        label: 'Therapy Speed to Care (days)',
+                        data: [11.8, 11.8, 10, 11.6, 11.8, 12.3],
+                        borderColor: '#007B8F',
+                        backgroundColor: 'rgba(0, 123, 143, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Psychiatry Speed to Care (days)',
+                        data: [13.8, 13.2, 13.4, 13.3, 12.7, 12.8],
+                        borderColor: '#E88D68',
+                        backgroundColor: 'rgba(232, 141, 104, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 8,
+                        max: 16
+                    }
+                }
+            }
+        });
+
+        // Screening Completion Chart
+        const screeningCtx = document.getElementById('screeningChart').getContext('2d');
+        new Chart(screeningCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan 26'],
+                datasets: [
+                    {
+                        label: 'GAD Screening %',
+                        data: [51, 64, 62, 58, 58],
+                        backgroundColor: '#4DA8B8'
+                    },
+                    {
+                        label: 'PHQ Screening %',
+                        data: [50, 67, 65, 62, 60],
+                        backgroundColor: '#9B7EAC'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Satisfaction Chart
+        const satisfactionCtx = document.getElementById('satisfactionChart').getContext('2d');
+        new Chart(satisfactionCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [
+                    {
+                        label: '1st Session Rating',
+                        data: [8.2, 8.1, 8.0, 8.1, 8.3, 8.1],
+                        borderColor: '#007B8F',
+                        backgroundColor: 'rgba(0, 123, 143, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: '4th Session NPS',
+                        data: [7.8, 7.9, 8.0, 7.8, 8.1, 7.9],
+                        borderColor: '#FFB366',
+                        backgroundColor: 'rgba(255, 179, 102, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 7,
+                        max: 10
+                    }
+                }
+            }
+        });
+
+        // Session Statistics Chart
+        const sessionCtx = document.getElementById('sessionChart').getContext('2d');
+        new Chart(sessionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Total Completed Appointments',
+                    data: [10320, 10312, 12142, 10568, 11137, 10000],
+                    backgroundColor: '#007B8F'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Member Growth Chart
+        const memberCtx = document.getElementById('memberChart').getContext('2d');
+        new Chart(memberCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [
+                    {
+                        label: 'New Clients',
+                        data: [814, 783, 853, 878, 863, 733],
+                        backgroundColor: '#4DA8B8'
+                    },
+                    {
+                        label: 'Returning Clients',
+                        data: [4327, 4631, 4548, 4699, 3398, 3661],
+                        backgroundColor: '#9B7EAC'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Set current date
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+    </script>
+</body>
+</html>
